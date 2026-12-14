@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # LinkSnap
 
 A URL shortener with click analytics: React dashboard, two Express services, PostgreSQL and Redis.
@@ -118,3 +119,6 @@ Edit button in the dashboard, pagination, login rate limit, HTTPS, batched stat 
 ## More docs
 
 [Code guide](docs/CODE_GUIDE.md) · [Deploy to EC2](docs/DEPLOY.md) · [Sprint plan](docs/AGILE.md) · [Interview notes](docs/INTERVIEW_NOTES.md)
+=======
+# linksnap
+>>>>>>> b9bb1888ee77f7bd933fb906015616d4a19585e8
