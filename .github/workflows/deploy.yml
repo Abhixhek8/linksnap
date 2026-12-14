@@ -1,0 +1,58 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: production # never run two deployments at once
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    needs: ci
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and push images to GitHub Container Registry
+        run: |
+          export IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY,,}" # must be lowercase
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          cp .env.example .env # build only needs the variables to exist
+          docker compose build
+          docker compose push migrate api analytics frontend
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      HOST: ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.EC2_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Copy compose file and restart
+        run: |
+          IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY,,}"
+          ssh "$HOST" "mkdir -p ~/linksnap"
+          scp docker-compose.yml "$HOST:~/linksnap/"
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$HOST" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          ssh "$HOST" "cd ~/linksnap && export IMAGE_PREFIX=$IMAGE_PREFIX IMAGE_TAG=${{ github.sha }} \
+            && docker compose pull && docker compose up -d --no-build \
+            && curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:4000/health; \
+            status=\$?; docker logout ghcr.io; exit \$status"
