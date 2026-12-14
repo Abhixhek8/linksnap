@@ -2,7 +2,7 @@
 
 A URL shortener with click analytics: React dashboard, two Express services, PostgreSQL and Redis.
 
-![Dashboard with test data](docs/dashboard.png)
+![Home page](docs/dashboard.png)
 
 ## Features
 

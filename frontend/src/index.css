@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+/* One place for the dark theme's repeated styles */
+@layer components {
+  .panel {
+    @apply rounded-xl border border-white/10 bg-slate-900/70 shadow-lg shadow-indigo-950/50 backdrop-blur;
+  }
+  .field {
+    @apply mt-1 w-full rounded-lg border border-white/15 bg-slate-950/60 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none;
+  }
+  .button {
+    @apply rounded-lg bg-cyan-400 py-2 font-mono font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50;
+  }
+}
+
+/* Deep-blue background; color-scheme makes the date picker dark too */
+html {
+  color-scheme: dark;
+  background: radial-gradient(ellipse at top, #172554 0%, #0b1026 45%, #020617 100%) fixed #020617;
+  min-height: 100%;
+}

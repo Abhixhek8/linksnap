@@ -12,21 +12,21 @@ export default function ClicksChart({ data }: { data: { date: string; count: num
 
   return (
     <figure>
-      <figcaption className="mb-2 flex justify-between text-sm text-slate-600">
+      <figcaption className="mb-2 flex justify-between text-sm text-slate-300">
         <span>Clicks per day, last 30 days (UTC)</span>
         <span>Peak: {Math.max(0, ...days.map((day) => day.count))}</span>
       </figcaption>
-      <div className="flex h-40 items-end gap-px border-b border-slate-300">
+      <div className="flex h-40 items-end gap-px border-b border-white/15">
         {days.map((day) => (
           <div
             key={day.date}
             title={`${day.date}: ${day.count} clicks`}
-            className="flex-1 rounded-t bg-indigo-500 hover:bg-indigo-700"
+            className="flex-1 rounded-t bg-cyan-400/100 hover:bg-cyan-200"
             style={{ height: `${(day.count / max) * 100}%` }}
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-xs text-slate-500">
+      <div className="mt-1 flex justify-between text-xs text-slate-400">
         <span>{days[0].date}</span>
         <span>{days[days.length - 1].date}</span>
       </div>
