@@ -61,3 +61,9 @@ model DeviceStat {
 
   @@id([linkId, browser, device])
 }
+
+// Stream events that are already counted, so a redelivery is not counted twice
+model ProcessedEvent {
+  id        String   @id
+  createdAt DateTime @default(now())
+}
