@@ -1,6 +1,10 @@
+# DATABASE_URL and REDIS_URL use the service names (postgres, redis) as host names
+x-database-url: &database_url postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set it in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
@@ -16,8 +20,13 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
+    # AOF saves writes to disk, so unprocessed click events survive a restart
+    command: redis-server --appendonly yes
     ports:
       - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -25,27 +34,32 @@ services:
 
   # Runs once: applies database migrations, then exits
   migrate:
+    image: ${IMAGE_PREFIX:-linksnap}/migrate:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: services/api/Dockerfile
       target: build
     command: npx prisma migrate deploy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: *database_url
     depends_on:
       postgres:
         condition: service_healthy
 
   api:
+    image: ${IMAGE_PREFIX:-linksnap}/api:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: services/api/Dockerfile
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: *database_url
       REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?set it in .env}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       API_PORT: 4000
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     depends_on: &app_depends
       migrate:
         condition: service_completed_successfully
@@ -53,16 +67,28 @@ services:
         condition: service_healthy
 
   analytics:
+    image: ${IMAGE_PREFIX:-linksnap}/analytics:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: services/analytics/Dockerfile
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: *database_url
       REDIS_URL: redis://redis:6379
       ANALYTICS_PORT: 4001
     ports:
       - "127.0.0.1:4001:4001"
     depends_on: *app_depends
 
+  frontend:
+    image: ${IMAGE_PREFIX:-linksnap}/frontend:${IMAGE_TAG:-latest}
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - api
+
 volumes:
   pgdata:
+  redisdata:
