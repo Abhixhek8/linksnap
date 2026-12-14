@@ -1,0 +1,29 @@
+{
+  "name": "linksnap",
+  "private": true,
+  "workspaces": [
+    "services/api",
+    "services/analytics"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "lint": "eslint .",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
+    "start:api": "node --env-file=.env services/api/dist/index.js",
+    "start:analytics": "node --env-file=.env services/analytics/dist/index.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "prisma": "^7.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "overrides": {
+    "effect": "^3.22.1"
+  }
+}
