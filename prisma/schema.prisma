@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  links        Link[]
+}
+
+model Link {
+  id          String    @id @default(uuid())
+  // Short code or custom alias. Unique also creates the index used by redirects.
+  code        String    @unique @db.VarChar(32)
+  originalUrl String
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dailyClicks DailyClick[]
+  referrers   ReferrerStat[]
+  devices     DeviceStat[]
+
+  // For "show my links, newest first"
+  @@index([userId, createdAt])
+}
+
+// The three tables below hold counters, not one row per click.
+
+model DailyClick {
+  linkId String
+  date   DateTime @db.Date
+  count  Int      @default(0)
+  link   Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, date])
+}
+
+model ReferrerStat {
+  linkId   String
+  referrer String
+  count    Int    @default(0)
+  link     Link   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, referrer])
+}
+
+model DeviceStat {
+  linkId  String
+  browser String
+  device  String
+  count   Int    @default(0)
+  link    Link   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, browser, device])
+}
