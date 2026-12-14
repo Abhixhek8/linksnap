@@ -1,0 +1,31 @@
+import { useState } from "react";
+import AuthForm from "./components/AuthForm";
+import Dashboard from "./components/Dashboard";
+
+export default function App() {
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
+
+  function login(newToken: string) {
+    localStorage.setItem("token", newToken);
+    setToken(newToken);
+  }
+
+  function logout() {
+    localStorage.removeItem("token");
+    setToken(null);
+  }
+
+  return (
+    <main className="mx-auto max-w-5xl p-4">
+      <header className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-indigo-700">LinkSnap</h1>
+        {token && (
+          <button onClick={logout} className="text-sm text-slate-600 underline">
+            Log out
+          </button>
+        )}
+      </header>
+      {token ? <Dashboard onUnauthorized={logout} /> : <AuthForm onLogin={login} />}
+    </main>
+  );
+}
