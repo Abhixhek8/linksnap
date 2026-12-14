@@ -40,7 +40,7 @@ export default function Dashboard({ onUnauthorized }: { onUnauthorized: () => vo
   return (
     <div className="space-y-6">
       <LinkForm onCreated={loadLinks} />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
       <LinkList links={links} selectedId={selectedId} onSelect={setSelectedId} onDelete={remove} onRefresh={loadLinks} />
       {/* key: start fresh when a different link is selected */}
       {selected && <Analytics key={selected.id} link={selected} />}

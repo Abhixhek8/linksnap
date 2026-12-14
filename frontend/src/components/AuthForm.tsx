@@ -22,15 +22,13 @@ export default function AuthForm({ onLogin }: { onLogin: (token: string) => void
     }
   }
 
-  const input = "mt-1 w-full rounded border border-slate-300 px-3 py-2";
-
   return (
-    <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
+    <form onSubmit={submit} className="panel mx-auto w-full max-w-sm space-y-4 p-6">
       <h2 className="text-lg font-semibold">{mode === "login" ? "Log in" : "Create account"}</h2>
 
       <label className="block text-sm">
         Email
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
       </label>
 
       <label className="block text-sm">
@@ -41,13 +39,13 @@ export default function AuthForm({ onLogin }: { onLogin: (token: string) => void
           minLength={mode === "register" ? 8 : 1}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className={input}
+          className="field"
         />
       </label>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <button disabled={busy} className="w-full rounded bg-indigo-600 py-2 text-white disabled:opacity-50">
+      <button disabled={busy} className="button w-full">
         {mode === "login" ? "Log in" : "Register"}
       </button>
 
@@ -57,7 +55,7 @@ export default function AuthForm({ onLogin }: { onLogin: (token: string) => void
           setMode(mode === "login" ? "register" : "login");
           setError("");
         }}
-        className="w-full text-sm text-indigo-700 underline"
+        className="w-full text-sm text-cyan-300 underline"
       >
         {mode === "login" ? "New here? Create an account" : "Have an account? Log in"}
       </button>

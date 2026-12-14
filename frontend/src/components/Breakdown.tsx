@@ -7,7 +7,7 @@ export default function Breakdown({ title, items }: { title: string; items: Coun
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold">{title}</h3>
-      {items.length === 0 && <p className="text-sm text-slate-500">No data yet</p>}
+      {items.length === 0 && <p className="text-sm text-slate-400">No data yet</p>}
       <ul className="space-y-2">
         {items.map((item) => (
           <li key={item.name} className="text-sm">
@@ -15,8 +15,8 @@ export default function Breakdown({ title, items }: { title: string; items: Coun
               <span className="truncate">{item.name}</span>
               <span>{item.count}</span>
             </div>
-            <div className="h-1.5 rounded bg-slate-100">
-              <div className="h-1.5 rounded bg-indigo-500" style={{ width: `${(item.count / max) * 100}%` }} />
+            <div className="h-1.5 rounded bg-white/10">
+              <div className="h-1.5 rounded bg-cyan-400/100" style={{ width: `${(item.count / max) * 100}%` }} />
             </div>
           </li>
         ))}

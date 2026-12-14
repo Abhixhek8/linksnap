@@ -30,26 +30,24 @@ export default function LinkForm({ onCreated }: { onCreated: () => void }) {
     }
   }
 
-  const input = "mt-1 w-full rounded border border-slate-300 px-3 py-2";
-
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-lg bg-white p-4 shadow md:grid-cols-4">
+    <form onSubmit={submit} className="panel grid gap-3 p-4 md:grid-cols-4">
       <label className="text-sm md:col-span-4">
         Long URL
-        <input type="url" required placeholder="https://example.com/a/very/long/page" value={url} onChange={(e) => setUrl(e.target.value)} className={input} />
+        <input type="url" required placeholder="https://example.com/a/very/long/page" value={url} onChange={(e) => setUrl(e.target.value)} className="field" />
       </label>
       <label className="text-sm md:col-span-2">
         Custom alias (optional)
-        <input value={alias} onChange={(e) => setAlias(e.target.value)} className={input} />
+        <input value={alias} onChange={(e) => setAlias(e.target.value)} className="field" />
       </label>
       <label className="text-sm">
         Expires (optional)
-        <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className={input} />
+        <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="field" />
       </label>
-      <button disabled={busy} className="self-end rounded bg-indigo-600 py-2 text-white disabled:opacity-50">
+      <button disabled={busy} className="button self-end">
         Shorten
       </button>
-      {error && <p className="text-sm text-red-600 md:col-span-4">{error}</p>}
+      {error && <p className="text-sm text-red-400 md:col-span-4">{error}</p>}
     </form>
   );
 }

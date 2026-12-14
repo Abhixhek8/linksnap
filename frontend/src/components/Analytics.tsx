@@ -21,22 +21,22 @@ export default function Analytics({ link }: { link: Link }) {
   }, [load]);
 
   return (
-    <section className="rounded-lg bg-white p-4 shadow">
+    <section className="panel p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">Analytics for /{link.code}</h2>
-        <button onClick={load} className="text-sm text-indigo-700 underline">
+        <button onClick={load} className="text-sm text-cyan-300 underline">
           Refresh
         </button>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {!stats && !error && <p className="text-sm text-slate-500">Loading...</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      {!stats && !error && <p className="text-sm text-slate-400">Loading...</p>}
 
       {stats && (
         <>
           <p className="mb-4">
-            <span className="text-3xl font-bold">{stats.totalClicks}</span>{" "}
-            <span className="text-slate-500">total clicks</span>
+            <span className="font-mono text-3xl font-bold text-cyan-300">{stats.totalClicks}</span>{" "}
+            <span className="text-slate-400">total clicks</span>
           </p>
           <ClicksChart data={stats.clicksPerDay} />
           <div className="mt-6 grid gap-6 md:grid-cols-3">
